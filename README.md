@@ -12,6 +12,8 @@ Signal Bloom is the owner-selected flagship. Every source-observed date blooms i
 
 **Data provenance:** the committed 18 November 2026 snapshot contains 859 distinct observed public events over 82 dates, with 31 repositories represented by activity and 42 repository metadata entries. It includes 327 PR openings, 259 PR merges, 114 issue openings and 159 authored default-branch commit records (17 commit dates). These are not official GitHub contribution totals; blank dates mean no collected matching event. The original snapshot is fixed and incomplete. No activity is invented. The demo fixture is separately labelled synthetic.
 
+Signal Bloom uses seven fixed daily event bands: **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 100+**. Colour and flower detail distinguish the bands; commits-only retains its own 1, 2, 3–4 and 5+ scale. The visual footer disclaimer has been removed; the provenance and limitations above still apply.
+
 ## Alternative modes
 
 | Swarm Forge | Swarm Relay |

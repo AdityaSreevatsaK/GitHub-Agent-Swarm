@@ -8,7 +8,7 @@ Multiple original **visual metaphors** using a recognisable, source-backed **53-
 
 ## Signal Bloom (flagship)
 
-The selected flagship, **Signal Bloom**, gives each source-observed date a geometric flower. Four symbolic pollinator drones sweep the recognisable GitHub-style calendar. More recorded activity produces more petals and brighter colours, with a final illuminated garden rather than removed cells. Choose between **all observed public events** and **observed authored commit events only** so a PR or issue is never presented as a commit. The calendar is based on the same fixed 18 November 2026 public snapshot, not GitHub’s official contribution totals.
+The selected flagship, **Signal Bloom**, gives each source-observed date a geometric flower. Four symbolic pollinator drones sweep the recognisable GitHub-style calendar. More recorded activity produces more petals and brighter colours, with a final illuminated garden rather than removed cells. Choose between **all observed public events** and **observed authored commit events only** so a PR or issue is never presented as a commit. The calendar is based on the same fixed 18 November 2026 public snapshot, not GitHub’s official contribution totals. Signal Bloom uses fixed event bands **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 100+** in both GIF and SVG; the commits-only metric retains its separate **1, 2, 3–4 and 5+** scale. The artwork omits the footer disclaimer; provenance remains in documentation and accessible SVG descriptions.
 
 [Open the local Signal Bloom preview](bloom.html) after running `node concepts/agent-swarm/serve.mjs`. Account-specific examples:
 
@@ -86,7 +86,7 @@ The canonical ten-event fixture and the fictional 327-event showcase are retaine
 
 ## Calendar interpretation
 
-The 53-week, seven-day grid is **date-accurate for events present in the normalised input snapshot**. It is **not** GitHub's complete contributions graph. Intensity represents the number of **distinct recorded source events** per day, not a verified GitHub contribution total. The new designs distinguish **1–2**, **3–6**, **7–24** and **25+** observed events per day, so a day with 100 recorded events no longer looks like one with five. Blank cells mean *no events in the provided snapshot*, **not** zero contributions. The calendar covers all 859 public records. Forge constructs all source-observed dates, while Relay animates up to five source-backed dates per each of the five busiest represented repositories. The earlier two designs still animate ten chronologically sampled events. The 14-second replay remains a visual metaphor.
+The 53-week, seven-day grid is **date-accurate for events present in the normalised input snapshot**. It is **not** GitHub's complete contributions graph. Intensity represents the number of **distinct recorded source events** per day, not a verified GitHub contribution total. Forge and Relay distinguish **1–2**, **3–6**, **7–24** and **25+** observed events per day. Signal Bloom uses the expanded seven-band scale above. Blank cells mean *no events in the provided snapshot*, **not** zero contributions. The calendar covers all 859 public records. Forge constructs all source-observed dates, while Relay animates up to five source-backed dates per each of the five busiest represented repositories. The earlier two designs still animate ten chronologically sampled events. The 14-second replay remains a visual metaphor.
 
 ## A richer, explicitly fictional visual showcase
 
