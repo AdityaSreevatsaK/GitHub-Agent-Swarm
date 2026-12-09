@@ -1,0 +1,45 @@
+name: Regenerate Signal Bloom assets (one-time)
+on:
+  push:
+    branches: [feat/bloom-expanded-intensity]
+    paths:
+      - 'concepts/agent-swarm/signal-bloom.mjs'
+      - '.github/workflows/regenerate-bloom-once.yml'
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.repository == 'AdityaSreevatsaK/GitHub-Agent-Swarm' && github.ref == 'refs/heads/feat/bloom-expanded-intensity'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate and verify assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          node concepts/agent-swarm/build.mjs
+          node concepts/agent-swarm/build.mjs --account
+          node --test concepts/agent-swarm/tests/*.test.mjs
+          node concepts/agent-swarm/build.mjs --verify
+          node concepts/agent-swarm/build.mjs --account --verify
+          unexpected=$(git diff --name-only | grep -vE '^concepts/agent-swarm/exports/(account/)?bloom-(events|commits)-(dark|light)(-still)?\.(gif|svg)$' || true)
+          test -z "$unexpected" || { printf '%s\n' "$unexpected"; exit 1; }
+          git diff --stat
+      - name: Commit only regenerated Bloom assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- concepts/agent-swarm/exports/bloom-* concepts/agent-swarm/exports/account/bloom-*
+          git diff --cached --quiet && { echo 'No regenerated changes'; exit 1; }
+          git commit -m 'Regenerate Signal Bloom GIF and SVG exports'
+          git push origin HEAD:refs/heads/feat/bloom-expanded-intensity

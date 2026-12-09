@@ -102,3 +102,35 @@ test('untrusted account text is XML escaped and unsafe settings fail closed',()=
  assert.throws(()=>bloomGifFrame(data,{theme:'invalid'}));
  assert.throws(()=>bloomScene({calendar:{days:[]}}, {metric:'invented'}));
 });
+
+// Construct isolated source-backed test scenes without changing the published snapshot.
+test('event intensity boundaries distinguish seven absolute bands including 100+',()=>{
+ const cases=[[0,0],[1,1],[2,1],[3,2],[6,2],[7,3],[14,3],[15,4],[24,4],[25,5],[49,5],[50,6],[99,6],[100,7],[250,7]];
+ for(const [count,level] of cases){
+  const raw=copy();raw.activity=Array.from({length:count},(_,n)=>({id:'boundary-'+n,kind:'commit',repo_full_name:raw.repositories[0].full_name,occurred_at:'2026-11-14T11:00:00Z',count:1}));
+  const data=prepare(raw);
+  assert.equal(data.metric_total,count);
+  assert.equal(data.days[0]?.level||0,level);
+ }
+});
+
+test('expanded event legend, distinct high-band colours and clean footer in both themes',()=>{
+ const raw=copy();raw.activity=Array.from({length:100},(_,n)=>({id:'high-'+n,kind:'commit',repo_full_name:raw.repositories[0].full_name,occurred_at:'2026-11-14T11:00:00Z',count:1}));
+ const data=prepare(raw);
+ for(const theme of ['dark','light']){
+  for(const animated of [true,false]){
+   const svg=renderBloomSvg(data,{theme,animated});
+   for(const label of ['1–2','3–6','7–14','15–24','25–49','50–99','100+'])assert(svg.includes('>'+label+'</text>'));
+   assert(!svg.includes('NO AUTONOMOUS GITHUB ACTIONS'));
+   assert(!svg.includes('NOT OFFICIAL GITHUB CONTRIBUTION TOTALS'));
+   assert.match(svg,/SYNTHETIC DEMO/);
+   assert.match(svg,/not GitHub's complete contribution graph/);
+  }
+  for(const time of [0,5,11.3])assert(bloomGifFrame(data,{theme,time}).slice(235*800).every(pixel=>pixel===0));
+  const frame=bloomGifFrame(data,{theme,time:11.3});
+  for(const colour of [5,6,7,21,8,22,27])assert(frame.includes(colour));
+  const commits=renderBloomSvg(prepare(raw,'commits'),{theme});
+  assert(commits.includes('>5+</text>'));
+  assert(!commits.includes('>100+</text>'));
+ }
+});
