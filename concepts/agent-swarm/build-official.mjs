@@ -6,15 +6,17 @@ import {officialBloomScene,renderBloomGif,renderBloomSvg} from './signal-bloom.m
 const here=dirname(fileURLToPath(import.meta.url));
 const login='AdityaSreevatsaK';
 const args=process.argv.slice(2);
-let out=join(here,'exports','official'),collect=false,verify=false,ifPresent=false;
+let out=join(here,'exports','official'),collect=false,verify=false,ifPresent=false,snapshotOnly=false;
 for(let i=0;i<args.length;i++){
  if(args[i]==='--out'&&args[i+1])out=resolve(args[++i]);
  else if(args[i]==='--collect')collect=true;
+ else if(args[i]==='--snapshot-only')snapshotOnly=true;
  else if(args[i]==='--verify')verify=true;
  else if(args[i]==='--if-present')ifPresent=true;
- else throw Error('Usage: node build-official.mjs [--collect | --verify] [--out DIR]');
+ else throw Error('Usage: node build-official.mjs [--collect | --verify] [--snapshot-only] [--out DIR]');
 }
 if(collect&&verify)throw Error('Collect and verify are mutually exclusive');
+if(snapshotOnly&&verify)throw Error('--snapshot-only cannot be combined with --verify');
 if(ifPresent&&(!verify||collect))throw Error('--if-present requires --verify');
 const path=join(out,'calendar.json');
 if(ifPresent&&!existsSync(path)){console.log('No published official calendar yet');process.exit(0);}
@@ -27,6 +29,12 @@ try {
 }
 const snapshot=validateOfficialSnapshot(input);
 if(snapshot.user.login.toLowerCase()!==login.toLowerCase())throw Error('Unexpected owner calendar');
+if(snapshotOnly){
+ mkdirSync(out,{recursive:true});
+ writeFileSync(path,JSON.stringify(snapshot,null,2)+'\n');
+ console.log('Validated official calendar: '+snapshot.calendar_days.length+' dates; visibility: '+snapshot.visibility+'.');
+ process.exit(0);
+}
 const scene=officialBloomScene(snapshot);
 const outputs=new Map([['calendar.json',Buffer.from(JSON.stringify(snapshot,null,2)+'\n')]]);
 for(const theme of ['dark','light']){

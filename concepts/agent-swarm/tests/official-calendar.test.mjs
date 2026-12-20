@@ -68,3 +68,27 @@ test('profile-visible anonymous counts require explicit opt-in and never expose 
  scope.hasAnyRestrictedContributions=false;
  assert.throws(()=>normaliseContributionResponses(r,{login,asOf,fetchedAt,allowProfileAggregates:true}),/Unverified/);
 });
+
+// Test the bounded, storage-free calendar handoff with real CLI processes and an isolated fixture.
+import {mkdtempSync,writeFileSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+test('snapshot-only handoff is bounded, offline, and fails closed on corrupt totals',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'bloom-handoff-'));
+ try {
+  const file=join(dir,'calendar.json'),cli=fileURLToPath(new URL('../build-official.mjs',import.meta.url));
+  const snapshot=normalise(responses());
+  writeFileSync(file,JSON.stringify(snapshot));
+  const run=(...args)=>spawnSync(process.execPath,[cli,'--out',dir,...args],{encoding:'utf8'});
+  const result=run('--snapshot-only');assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(readdirSync(dir),['calendar.json']);
+  const encoded=readFileSync(file).toString('base64');assert(encoded.length>0&&encoded.length<=250000);
+  const decoded=Buffer.from(encoded,'base64');assert.deepEqual(validateOfficialSnapshot(JSON.parse(decoded)),snapshot);
+  assert.notEqual(run('--snapshot-only','--verify').status,0);
+  snapshot.displayed_contributions++;writeFileSync(file,JSON.stringify(snapshot));
+  assert.notEqual(run('--snapshot-only').status,0);
+  assert.deepEqual(readdirSync(dir),['calendar.json']);
+ } finally {rmSync(dir,{recursive:true,force:true});}
+});

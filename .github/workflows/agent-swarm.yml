@@ -4,14 +4,13 @@ on:
   push:
     branches:
       - master
-      - feat/standalone-agent-swarm
     paths:
       - "concepts/agent-swarm/**"
-      - ".github/workflows/agent-swarm.yml"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "concepts/agent-swarm/**"
-      - ".github/workflows/agent-swarm.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:

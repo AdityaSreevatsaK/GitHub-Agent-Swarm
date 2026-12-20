@@ -34,7 +34,7 @@ Paths below relative to `concepts/agent-swarm/` unless stated.
 | `official-calendar.mjs` | GraphQL two-window collection, bounded retries, visibility/date validation, persisted v2 validator |
 | `refresh-account.mjs` | Optional public REST event collection (manual, independent of official refresh) |
 | `build.mjs` | Offline v1 asset generation and byte verification; demo, account, showcase or custom input/output |
-| `build-official.mjs` | Owner-only official CLI; read existing calendar or collect, render and verify exactly seven outputs |
+| `build-official.mjs` | Owner-only official CLI; collect/validate snapshot-only or render and verify exactly seven outputs |
 | `showcase.mjs` | Deterministic rich synthetic fixture |
 | `serve.mjs`, `server-paths.mjs` | Local HTTP preview, allowlist, realpath checks, security headers |
 | `bloom.html`, `compare.html`, `preview.html`, `showcase.html` | Flagship, alternatives comparison, interactive inspector, fictional showcase |
@@ -54,3 +54,5 @@ Paths below relative to `concepts/agent-swarm/` unless stated.
 ## Security boundaries
 
 Rendering does not access GitHub; collector and publisher do. The local server listens on 127.0.0.1:8000, accepts GET/HEAD, serves only four preview pages plus allowed image/JSON types under exports, resolves symlinks, rejects other paths and sets CSP and no-store headers. Preserve DOM text handling, XML escaping and source-link checks. Credentials never enter snapshots or output. Official publication uses a separate contents-write job only on canonical master; no fork/PR publication. See [operations](OPERATIONS.md) for workflow details.
+
+The official workflow hands off a bounded base64 calendar job output, not an Actions artefact. The separate write job validates, renders and verifies before committing. No cache or external storage is required.
