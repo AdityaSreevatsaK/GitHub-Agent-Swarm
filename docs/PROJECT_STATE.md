@@ -1,6 +1,6 @@
 # Project state and roadmap
 
-This is a **dated evidence register, not a substitute for inspecting the live repository**. Baseline inspected 20 December 2026: `master` at `5fe04205efa864f593b1b4bf8a26ddc91ea4dee0` (official refresh commit); PR #4 was open and green before this documentation update. Recheck branches, PRs, workflow attempts, publication SHA, calendar JSON and assets before using any status below. See [agent preflight](../AGENTS.md).
+This is a **dated evidence register, not a substitute for inspecting the live repository**. Baseline inspected 20 December 2026: `master` at `5fe04205efa864f593b1b4bf8a26ddc91ea4dee0` (official refresh commit); PR #4 subsequently merged at `0cdced1272db7c01d4a458c4a14f8527d62742cf`; [post-merge validation](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50606565615) passed all four environments. Recheck branches, PRs, workflow attempts, publication SHA, calendar JSON and assets before using any status below. See [agent preflight](../AGENTS.md).
 
 ## Scope and acceptance
 
@@ -15,7 +15,7 @@ Canonical public repository: [GitHub-Agent-Swarm](https://github.com/AdityaSreev
 | Official GraphQL daily totals | Implemented/verified. PR #3 merged; [four-platform CI](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50600764693) passed. |
 | First official collection and publication | Implemented/verified. [Manual run 50601315810](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50601315810): both jobs succeeded, seven files published at baseline SHA. |
 | Daily automatic refresh | Configured, not yet verified by a scheduled run at this baseline. Cron 02:27 UTC, manual dispatch supported. |
-| README official showcase | Assets available; PR #4 is the integration/documentation change. Inspect merge state rather than assuming publication changed the README. |
+| README official showcase | Implemented/verified in master source: PR #4 merged and README points to official GIF. Actual GitHub-proxied playback remains unverified. |
 | Local preview | Implemented; official metric selectable after local metadata loads. Existing default is historical events, not official. No live API calls in browser. |
 | Historical v1 collector and exports | Implemented; snapshot fixed on 18 November 2026. Manual REST refresh exists, not scheduled. Account tests and docs are historical-snapshot-specific. |
 | Forge, Relay | Supported alternatives; original geometric/robots are historical but still tested. |
