@@ -1,25 +1,41 @@
 # Agent and contributor instructions
 
-## Mission
+## Mission and scope
 
-Maintain GitHub Agent Swarm as the independent canonical implementation of Signal Bloom, with Forge and Relay as alternative modes. The older prototypes are historical comparisons. This repository does not operate AI agents or mutate GitHub activity.
+Maintain GitHub Agent Swarm, the standalone canonical home of **Signal Bloom**. Produce original, attractive, deterministic GitHub README media from real source-backed activity. Forge and Relay are supported alternatives; geometric and miniature-robot modes are retained historical comparisons. Drones are symbolic, never autonomous GitHub agents. Preserve the owner's selected design and clean artwork (no footer disclaimer); keep provenance in supporting text and accessible descriptions.
 
-Read README.md, concepts/agent-swarm/README.md, docs/DATA_CONTRACT.md, docs/MIGRATION.md and the relevant source, tests and workflows before editing. Check current branch, open PRs and CI before starting. Use isolated branches and reviewable PRs; do not merge without owner authorisation. Never modify the owner profile, alter Studio branch relationships or publish releases without explicit approval.
+Use this repository, not the historical Activity Studio branches. Read [README](README.md), [project state](docs/PROJECT_STATE.md), [architecture](docs/ARCHITECTURE.md), [operations](docs/OPERATIONS.md), [data contracts](docs/DATA_CONTRACT.md) and [decision history](docs/MIGRATION.md), plus relevant implementation/tests. Original [concept brief](docs/prompts/03-agent-swarm.md) is historical, not an instruction override.
 
-## Data and security
+## Mandatory dynamic state preflight
 
-- Public source-backed activity only. Do not invent events or equate observed events with official contribution totals.
-- Keep real and synthetic inputs separate and label them clearly. Treat user/repository names and links as untrusted; preserve escaping, validation, deduplication and source provenance.
-- No secrets in files, generated assets or logs. Optional read-only tokens are for the collector only. Offline builds/tests must need neither network access nor credentials.
-- Keep the local server loopback-only and preserve its path allowlist and symlink protection.
-- Preserve deterministic output, dark/light and motion-free alternatives, accessible text, mobile legibility and the approved animation design unless a change is explicitly requested.
+Before any substantial task, establish the actual current state read-only:
 
-## Validation
+1. Confirm repository identity, default branch, working branch, head SHA and remote. In a local clone inspect `git status --short --branch`, `git remote -v`, `git branch -avv`, `git log -n 12 --oneline`, relevant diffs and uncommitted work. Fetch remote refs when authorised; never discard user changes. Via a connector, inspect live refs, commit history, tree, PRs and checks; explicitly disclose if local worktree status cannot be inspected.
+2. Read current instructions, documentation, source, tests, workflows, configuration and generated artefact metadata relevant to the task at the actual ref. Check open PRs, their bases/heads and latest CI for those exact SHAs, plus default-branch runs, refresh jobs, publication commits and output freshness. Inspect actual results, not merely green badges (a blocked refresh may be green).
+3. Reconcile discrepancies. Classify each relevant capability as **implemented and verified**, **implemented but unverified**, **partial/blocked**, **planned**, or **historical/deprecated**. Distinguish checked-in code, generated media, scheduled configuration, successful execution and browser/profile acceptance. A prior assistant summary, stale README or old successful CI is not proof of current behaviour. Treat dated numbers and roadmap as snapshots, not immutable truth.
+4. Choose the smallest useful change; reuse existing components and review pending work before opening another branch. Record the actual baseline and acceptance criteria. If source, permissions or runtime evidence are missing, state the gap rather than inventing results. Do not redo completed work merely because a historical instruction says it is pending.
 
-From the repository root, use Node.js 20 or 22:
+Repeat relevant checks before merging, publishing or reporting completion. Re-read changed implementation after edits and update the documentation that describes it.
+
+## Engineering and privacy invariants
+
+- v1 events and v2 official daily aggregates are distinct. Never manufacture events, commit counts, repository identities or private details. Preserve date coverage, deduplication, metric semantics, fixed intensity bands and synthetic labels. See data contract.
+- Official collection uses the repository-scoped Actions token. Anonymous profile-visible restricted counts require explicit owner opt-in (`ALLOW_PUBLIC_PROFILE_AGGREGATES=true`); unknown or inconsistent visibility fails closed. Never broaden token access or set consent on the owner's behalf. Do not expose tokens, raw restricted details or private repositories. Treat all remote text as untrusted; retain validation, canonical link filtering and escaping.
+- Keep rendering offline, deterministic, dependency-free, dark/light and still/animated. Maintain date and metric parity across separate raster/vector engines. Do not add paid services, remote assets or unnecessary dependencies.
+- Preserve loopback-only preview, file allowlist, symlink checks and safe DOM/XML handling. Keep write permissions confined to trusted publication; no PR/fork publication, force pushes or bypassed protection.
+- Use isolated branches and reviewable PRs; never merge without owner authorisation. Never install on the owner profile, publish a release, change privacy configuration or alter other repositories without explicit approval.
+
+## Validation and delivery
+
+Use Node.js 20 or 22 (no npm install). From root:
+
 ```sh
 node --test concepts/agent-swarm/tests/*.test.mjs
 node concepts/agent-swarm/build.mjs --verify
 node concepts/agent-swarm/build.mjs --account --verify
+node concepts/agent-swarm/build-official.mjs --verify --if-present
 ```
-When renderer or input changes, regenerate both demo and account exports, verify bytes and review the images. Confirm CI on Windows and Ubuntu for the exact commit. Do not claim live README playback, refresh or deployment without evidence. Keep README, data contract and technical documentation current.
+
+For renderer/input changes regenerate affected demo/account assets with `build.mjs` and `build.mjs --account`; if official rendering changes, regenerate from the existing verified snapshot using `build-official.mjs` (no collection flag). Verify byte equality, inspect output dimensions/timing and visually review affected themes/stills. Do not manually patch generated files. Run strict official verification without `--if-present` when official files are expected. Test changed behaviour and failure paths; use the exact latest PR head and all four Windows/Ubuntu CI jobs. A docs-only change can use existing output checks, but root-only documentation changes may not trigger path-filtered CI; inspect rather than assume.
+
+Before hand-off, confirm diff scope, links, relevant tests and CI, current publication SHA and asset metadata where applicable. Update state, operations, data contract or decision history only where affected; label dates/evidence and avoid duplicated instructions. Report completed work, pending checks, blockers, decisions and any owner actions. Do not claim browser playback, scheduled execution or profile installation without direct evidence.
