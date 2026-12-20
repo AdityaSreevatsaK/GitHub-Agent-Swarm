@@ -28,3 +28,5 @@ The [original Studio brief](prompts/03-agent-swarm.md) asked for an original AI-
 - Privacy guards are success criteria, not obstacles to bypass. A green run with skipped upload/publish is not a successful refresh. Record the actual published commit and dated snapshot.
 - Render/verify before publishing; isolate write permission and allowlist files. A non-fast-forward failure is safer than overwriting newer master. Do not claim auto-scheduled operation from a single manual run.
 - Historical brief and migrations capture decisions at the time, not current tasks. Future agents must inspect live state and update impacted documentation rather than resurrecting old branch constraints.
+
+- Actions maintenance, 20 December 2026: retire legacy migration push and branch-specific live PR smoke; use bounded snapshot-only handoff rather than uploading generated media. Preserve separate permissions, all four CI checks, exact verification and Git rollback; no storage purchase. See operations for observed inventory and follow-up verification.
