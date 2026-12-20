@@ -50,3 +50,7 @@ jobs:
       - name: Verify AdityaSreevatsaK exports byte for byte
         shell: bash
         run: node concepts/agent-swarm/build.mjs --account --verify
+
+      - name: Verify published official calendar if present
+        shell: bash
+        run: node concepts/agent-swarm/build-official.mjs --verify --if-present

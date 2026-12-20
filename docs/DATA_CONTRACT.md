@@ -31,3 +31,7 @@ Field rules:
 - Make truncation and filtering explicit in the UI or supporting documentation; disclose API pagination and recency constraints.
 
 A shared live-data collector is a **later** cross-concept decision. Do not independently add five competing collectors to root/shared. Each concept may implement a private experimental adapter under its own directory.
+
+## Official calendar (separate v2 contract)
+
+The `2-official-calendar` snapshot stores `source: github_contribution_calendar`, `visibility: public_only`, user, as-of and fetched timestamps, exact date window, ordered `calendar_days` with `date`, `contribution_count`, `contribution_level`, and `displayed_contributions`. Every date must be present, including zero days. Restricted or incomplete collections fail closed. The daily aggregates never become v1 activity records or repository events.

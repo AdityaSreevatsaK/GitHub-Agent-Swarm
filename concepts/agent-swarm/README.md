@@ -18,6 +18,12 @@ The selected flagship, **Signal Bloom**, gives each source-observed date a geome
 
 In this repository, the standard `build.mjs` and `--verify` commands also generate and verify the new exports for account and demo, both themes and metrics. No dependency installation, token or live API is needed.
 
+## Official contribution calendar (separate metric)
+
+The official daily aggregate collector is independent of the event contract. It uses two bounded GraphQL date windows to cover the 53-week grid, validates every date and total, and rejects restricted contribution counts. No private repository details are requested and no individual records are inferred. Both themes and static/animated exports use the same seven contribution bands.
+
+`node concepts/agent-swarm/build-official.mjs --verify --if-present` checks published official exports offline. The owner-only scheduled/manual workflow collects into a staging directory, verifies the exact files, and publishes only the official snapshot and six assets. A failed collection or concurrent master update leaves previous assets untouched. The original event snapshot, Forge and Relay are unaffected.
+
 ## New account-specific concepts
 
 ### 1. Swarm Forge (alternative)

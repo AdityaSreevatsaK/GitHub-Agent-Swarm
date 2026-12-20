@@ -2,6 +2,7 @@
 // source-observed events. This is a visual metaphor, not autonomous operation.
 import { escapeText } from './calendar.mjs';
 import { lzwEncode } from './gif.mjs';
+import { validateOfficialSnapshot } from './official-calendar.mjs';
 
 export const BLOOM_PERIOD = 14;
 export const BLOOM_METRICS = ['events','commits'];
@@ -36,6 +37,7 @@ const BANDS={
  events:[[1,'1-2','low'],[3,'3-6','mid'],[7,'7-14','high'],[15,'15-24','amber'],[25,'25-49','peak'],[50,'50-99','nova'],[100,'100+','supernova']],
  commits:[[1,'1','low'],[2,'2','mid'],[3,'3-4','high'],[5,'5+','peak']]
 };
+BANDS.official=BANDS.events;
 function tier(count,metric){return BANDS[metric].filter(([min])=>count>=min).length;}
 const styleFor=(metric,level)=>STYLE[BANDS[metric][level-1][2]];
 const cx=d=>GRID.x+d.week*GRID.dx+GRID.size/2;
@@ -60,6 +62,21 @@ export function bloomScene(scene,{metric='events'}={}){
  return {metric,source:scene.source,login:scene.user.login,generated_at:scene.generated_at,start:scene.calendar.start,end:scene.calendar.end,
    days,active_days:active.length,observed_days:days.length,observed_events:scene.calendar.window_events,metric_total:active.reduce((n,d)=>n+d.count,0),drones,
    notice:'Counts are observed public source events, not official GitHub contributions. Robots and beams are symbolic.'};
+}
+// Official daily aggregates are a distinct data contract, never manufactured events.
+export function officialBloomScene(input){
+ const snapshot=validateOfficialSnapshot(input),first=stamp(snapshot.window.from);
+ const days=snapshot.calendar_days.map(d=>{
+  const index=Math.round((stamp(d.date)-first)/DAY),count=d.contribution_count;
+  return {date:d.date,week:Math.floor(index/7),weekday:index%7,count,level:tier(count,'official')};
+ });
+ const active=days.filter(d=>d.count>0);
+ const targets=active.length<=12?active:Array.from({length:12},(_,i)=>active[Math.round(i*(active.length-1)/11)]);
+ const drones=targets.map((d,index)=>({date:d.date,week:d.week,weekday:d.weekday,level:d.level,index:index%4,at:Number((startOf(d)+.22).toFixed(4)),x:cx(d),y:cy(d)}));
+ return {metric:'official',source:snapshot.source,login:snapshot.user.login,generated_at:snapshot.fetched_at,
+  start:snapshot.window.from,end:snapshot.window.to,days,active_days:active.length,
+  metric_total:snapshot.displayed_contributions,drones,
+  notice:'Official GitHub contribution-calendar daily aggregates, public-only collection.'};
 }
 export function bloomState(scene,time){
  const t=(time%BLOOM_PERIOD+BLOOM_PERIOD)%BLOOM_PERIOD;
@@ -93,7 +110,7 @@ export function renderBloomSvg(scene,{theme='dark',animated=true,time=11.3}={}){
  const label=(x,y,s,size=11,color=c.text,attr='')=>`<text x="${x}" y="${y}" fill="${color}" font-family="Verdana,Arial,sans-serif" font-weight="600" font-size="${size}" ${attr}>${xml(s)}</text>`;
  lines.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 350" width="1120" height="350" role="img" aria-labelledby="bloom-title bloom-desc">`);
  lines.push(`<title id="bloom-title">Signal Bloom for ${xml(scene.login)}</title>`,
- `<desc id="bloom-desc">${scene.metric==='commits'?'Observed authored public default-branch commit events':'Observed public GitHub events'} bloom as geometric flowers whose sizes vary with activity. ${scene.active_days} observed dates. This is an artistic metaphor, not GitHub's complete contribution graph.</desc>`);
+ `<desc id="bloom-desc">${scene.metric==='official'?'Official GitHub public contribution calendar daily totals':scene.metric==='commits'?'Observed authored public default-branch commit events':'Observed public GitHub events'} bloom as geometric flowers whose sizes vary with activity. ${scene.active_days} observed dates. ${scene.metric==='official'?'Public-only collection; no private repository details or invented events.':"This is an artistic metaphor, not GitHub's complete contribution graph."}</desc>`);
  lines.push(`<defs><linearGradient id="bloom-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c.bg}"/><stop offset="1" stop-color="${c.panel}"/></linearGradient></defs>`);
  lines.push(`<rect width="1120" height="350" rx="20" fill="url(#bloom-sky)"/>`,
  `<rect x="18" y="17" width="1084" height="316" rx="17" fill="none" stroke="${c.stroke}"/>`,
@@ -102,7 +119,7 @@ export function renderBloomSvg(scene,{theme='dark',animated=true,time=11.3}={}){
  label(62,48,'SIGNAL BLOOM',24,c.text,'letter-spacing="1.5"'),
  label(62,66,'SWARM DRONES CULTIVATE AN ACTIVITY GARDEN',10,c.muted,'letter-spacing="1.0"'),
  label(1075,41,'@'+scene.login,13,c.text,'text-anchor="end"'),
- label(1075,57,scene.metric==='commits'?`${scene.metric_total} OBSERVED COMMIT EVENTS`:`${scene.metric_total} OBSERVED PUBLIC EVENTS`,10,c.muted,'text-anchor="end"'));
+ label(1075,57,scene.metric==='official'?`${scene.metric_total} GITHUB CONTRIBUTIONS`:scene.metric==='commits'?`${scene.metric_total} OBSERVED COMMIT EVENTS`:`${scene.metric_total} OBSERVED PUBLIC EVENTS`,10,c.muted,'text-anchor="end"'));
  if(scene.source==='demo')lines.push(`<rect x="891" y="66" width="184" height="16" rx="8" fill="#823a61"/>`,label(983,78,'SYNTHETIC DEMO',10,'#fff','text-anchor="middle"'));
  lines.push(`<rect x="72" y="89" width="978" height="171" rx="12" fill="${c.panel}" stroke="${c.stroke}"/>`);
  let prevMonth=-1;
@@ -146,7 +163,7 @@ export function renderBloomSvg(scene,{theme='dark',animated=true,time=11.3}={}){
   const x=scene.metric==='commits'?260+index*118:220+index*96;
   lines.push(`<circle cx="${x}" cy="286" r="${Math.min(6,index+3)}" fill="${c[STYLE[band[2]].tone]}"/>`,label(x+12,291,band[1].replace('-','–'),10,c.text));
  }
- lines.push(label(1030,291,'OBSERVED '+(scene.metric==='commits'?'COMMITS':'EVENTS'),10,c.muted,'text-anchor="end"'),
+ lines.push(label(1030,291,scene.metric==='official'?'CONTRIBUTIONS':'OBSERVED '+(scene.metric==='commits'?'COMMITS':'EVENTS'),10,c.muted,'text-anchor="end"'),
  label(89,306,`${scene.active_days} ACTIVE OBSERVED DAYS  /  53-WEEK SOURCE WINDOW`,10,c.muted));
  return lines.join('')+'</svg>';
 }
@@ -170,7 +187,7 @@ export function bloomGifFrame(scene,{theme='dark',time=11.3}={}){
  box(12,11,776,40,3);box(17,17,5,28,8);
  label(30,20,'SIGNAL BLOOM',1,2);label(30,40,'SWARM DRONES CULTIVATE YOUR ACTIVITY',2,1);
  label(552,19,'@'+scene.login,1,1,37);
- label(552,34,scene.metric_total+' '+(scene.metric==='commits'?'COMMIT EVENTS':'PUBLIC EVENTS'),2,1,37);
+ label(552,34,scene.metric_total+' '+(scene.metric==='official'?'GITHUB CONTRIBUTIONS':scene.metric==='commits'?'COMMIT EVENTS':'PUBLIC EVENTS'),2,1,37);
  box(51,61,698,130,3);
  label(69,67,'53 WEEK ACTIVITY GARDEN',2,1);
  if(scene.source==='demo')label(638,68,'DEMO DATA',8,1);
@@ -218,7 +235,7 @@ export function bloomGifFrame(scene,{theme='dark',time=11.3}={}){
   ring(x,224,r,STYLE[band[2]].palette,true);
   label(x+12,218,band[1],1);
  }
- label(641,218,scene.metric==='commits'?'COMMIT EVENTS':'PUBLIC EVENTS',2);
+ label(641,218,scene.metric==='official'?'CONTRIBUTIONS':scene.metric==='commits'?'COMMIT EVENTS':'PUBLIC EVENTS',2);
  return p;
 }
 export function renderBloomGif(scene,{theme='dark',frames=56}={}){
