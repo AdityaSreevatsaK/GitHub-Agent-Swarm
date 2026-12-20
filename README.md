@@ -6,19 +6,19 @@ Signal Bloom is the owner-selected flagship. Every source-observed date blooms i
 
 ## Signal Bloom
 
-![Signal Bloom: observed public events for AdityaSreevatsaK](concepts/agent-swarm/exports/account/bloom-events-dark.gif)
+![Signal Bloom: official GitHub contribution calendar for AdityaSreevatsaK](concepts/agent-swarm/exports/official/bloom-official-dark.gif)
 
-[Light animation](concepts/agent-swarm/exports/account/bloom-events-light.gif) · [Static dark](concepts/agent-swarm/exports/account/bloom-events-dark-still.svg) · [Static light](concepts/agent-swarm/exports/account/bloom-events-light-still.svg) · [Commits-only animation](concepts/agent-swarm/exports/account/bloom-commits-dark.gif) · [Synthetic demo](concepts/agent-swarm/exports/bloom-events-dark.gif)
+[Light animation](concepts/agent-swarm/exports/official/bloom-official-light.gif) · [Static dark](concepts/agent-swarm/exports/official/bloom-official-dark-still.svg) · [Static light](concepts/agent-swarm/exports/official/bloom-official-light-still.svg) · [Calendar data](concepts/agent-swarm/exports/official/calendar.json)
 
-**Data provenance:** the committed 18 November 2026 snapshot contains 859 distinct observed public events over 82 dates, with 31 repositories represented by activity and 42 repository metadata entries. It includes 327 PR openings, 259 PR merges, 114 issue openings and 159 authored default-branch commit records (17 commit dates). These are not official GitHub contribution totals; blank dates mean no collected matching event. The original snapshot is fixed and incomplete. No activity is invented. The demo fixture is separately labelled synthetic.
+Signal Bloom uses seven fixed daily intensity bands: **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 100+**. Colour and petal detail distinguish the bands.
 
-Signal Bloom uses seven fixed daily event bands: **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 100+**. Colour and flower detail distinguish the bands; commits-only retains its own 1, 2, 3–4 and 5+ scale. The visual footer disclaimer has been removed; the provenance and limitations above still apply.
+**Data provenance:** GitHub GraphQL daily contribution aggregates, refreshed by the [official calendar workflow](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/workflows/official-calendar-refresh.yml) each day at 02:27 UTC. First successful publication: [20 December 2026](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50601315810). The owner has authorised profile-visible anonymous contribution totals; no private repository metadata or individual events are inferred. The dated calendar JSON records the actual collection scope and totals. Existing assets remain intact on failed refreshes.
 
-## Official contribution calendar
+## Historical activity comparisons
 
-A separate Signal Bloom mode renders GitHub GraphQL daily contribution counts with the same seven intensity bands. It does not manufacture event IDs, commits or repository activity. The existing event and commits-only snapshots remain historical comparisons.
+[Observed public events](concepts/agent-swarm/exports/account/bloom-events-dark.gif) · [Commits-only animation](concepts/agent-swarm/exports/account/bloom-commits-dark.gif) · [Synthetic demo](concepts/agent-swarm/exports/bloom-events-dark.gif)
 
-Once published, the official calendar is available via the local preview's **Official GitHub contributions** option and the [generated output directory](concepts/agent-swarm/exports/official). The daily refresh workflow uses the repository-scoped Actions token and refuses restricted or incomplete results by default. If GitHub exposes anonymous private activity counts on the public profile, the owner must explicitly set repository Actions variable `ALLOW_PUBLIC_PROFILE_AGGREGATES=true` to authorise those profile-visible aggregate totals; no private repository metadata is requested. Existing assets remain intact on failure. The first successful live publication must be verified independently.
+The fixed 18 November 2026 snapshot contains 859 observed public events over 82 dates. It is incomplete and is not the official contribution tally. Commits-only retains its separate 1, 2, 3–4 and 5+ scale. The synthetic demo is separately labelled. The local preview offers all three real-account metrics.
 
 ## Alternative modes
 
@@ -60,6 +60,6 @@ CI verifies deterministic exports on Windows and Ubuntu using Node.js 20 and 22.
 
 ## Status and limitations
 
-Early-access source project. All original GIFs are 800 × 250, 56 frames, 14-second loops. GIF playback does not adapt to reduced-motion preferences; choose the static alternatives. Actual GitHub-proxied playback, small-screen readability and visual accessibility remain manual acceptance checks. Official-calendar refresh is configured separately; successful live publication must be verified in Actions. No reusable Action, release or profile installation is claimed.
+Early-access source project. All original GIFs are 800 × 250, 56 frames, 14-second loops. GIF playback does not adapt to reduced-motion preferences; choose the static alternatives. Actual GitHub-proxied playback, small-screen readability and visual accessibility remain manual acceptance checks. The first official-calendar refresh and publication succeeded on 20 December 2026; future scheduled runs remain subject to GitHub Actions availability. No reusable Action, release or profile installation is claimed.
 
 MIT licensed. The original Studio history is retained at [PR #3](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/3) and [PR #6](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/6).

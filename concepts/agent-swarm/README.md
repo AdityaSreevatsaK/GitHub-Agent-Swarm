@@ -18,7 +18,9 @@ The selected flagship, **Signal Bloom**, gives each source-observed date a geome
 
 In this repository, the standard `build.mjs` and `--verify` commands also generate and verify the new exports for account and demo, both themes and metrics. No dependency installation, token or live API is needed.
 
-## Official contribution calendar (separate metric)
+## Official contribution calendar (live flagship metric)
+
+The first live collection and publication succeeded on [20 December 2026](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50601315810). The repository README features the official dark GIF, with light and still alternatives. The local preview retains all metrics. The historical account images above remain fixed comparisons; the scheduled workflow refreshes only official exports.
 
 The official daily aggregate collector is independent of the event contract. It uses two bounded GraphQL date windows to cover the 53-week grid, validates every date and total, and rejects restricted contribution counts by default. The owner may explicitly opt in to profile-visible anonymous totals using the Actions repository variable `ALLOW_PUBLIC_PROFILE_AGGREGATES=true`; the snapshot and accessible artwork description distinguish this scope. Unverified visibility always fails closed. No private repository details are requested and no individual records are inferred. Both themes and static/animated exports use the same seven contribution bands.
 
