@@ -14,6 +14,12 @@ Signal Bloom is the owner-selected flagship. Every source-observed date blooms i
 
 Signal Bloom uses seven fixed daily event bands: **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 100+**. Colour and flower detail distinguish the bands; commits-only retains its own 1, 2, 3–4 and 5+ scale. The visual footer disclaimer has been removed; the provenance and limitations above still apply.
 
+## Official contribution calendar
+
+A separate Signal Bloom mode renders GitHub GraphQL daily contribution counts with the same seven intensity bands. It does not manufacture event IDs, commits or repository activity. The existing event and commits-only snapshots remain historical comparisons.
+
+Once published, the official calendar is available via the local preview's **Official GitHub contributions** option and the [generated output directory](concepts/agent-swarm/exports/official). The daily refresh workflow uses the repository-scoped Actions token and refuses restricted or incomplete results by default. If GitHub exposes anonymous private activity counts on the public profile, the owner must explicitly set repository Actions variable `ALLOW_PUBLIC_PROFILE_AGGREGATES=true` to authorise those profile-visible aggregate totals; no private repository metadata is requested. Existing assets remain intact on failure. The first successful live publication must be verified independently.
+
 ## Alternative modes
 
 | Swarm Forge | Swarm Relay |
@@ -54,6 +60,6 @@ CI verifies deterministic exports on Windows and Ubuntu using Node.js 20 and 22.
 
 ## Status and limitations
 
-Early-access source project. All original GIFs are 800 × 250, 56 frames, 14-second loops. GIF playback does not adapt to reduced-motion preferences; choose the static alternatives. Actual GitHub-proxied playback, small-screen readability and visual accessibility remain manual acceptance checks. No automatic refresh, official contribution-calendar integration, reusable Action, release or profile installation is claimed.
+Early-access source project. All original GIFs are 800 × 250, 56 frames, 14-second loops. GIF playback does not adapt to reduced-motion preferences; choose the static alternatives. Actual GitHub-proxied playback, small-screen readability and visual accessibility remain manual acceptance checks. Official-calendar refresh is configured separately; successful live publication must be verified in Actions. No reusable Action, release or profile installation is claimed.
 
 MIT licensed. The original Studio history is retained at [PR #3](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/3) and [PR #6](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/6).
