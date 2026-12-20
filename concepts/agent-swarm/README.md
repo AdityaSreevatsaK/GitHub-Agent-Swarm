@@ -20,7 +20,7 @@ In this repository, the standard `build.mjs` and `--verify` commands also genera
 
 ## Official contribution calendar (separate metric)
 
-The official daily aggregate collector is independent of the event contract. It uses two bounded GraphQL date windows to cover the 53-week grid, validates every date and total, and rejects restricted contribution counts. No private repository details are requested and no individual records are inferred. Both themes and static/animated exports use the same seven contribution bands.
+The official daily aggregate collector is independent of the event contract. It uses two bounded GraphQL date windows to cover the 53-week grid, validates every date and total, and rejects restricted contribution counts by default. The owner may explicitly opt in to profile-visible anonymous totals using the Actions repository variable `ALLOW_PUBLIC_PROFILE_AGGREGATES=true`; the snapshot and accessible artwork description distinguish this scope. Unverified visibility always fails closed. No private repository details are requested and no individual records are inferred. Both themes and static/animated exports use the same seven contribution bands.
 
 `node concepts/agent-swarm/build-official.mjs --verify --if-present` checks published official exports offline. The owner-only scheduled/manual workflow collects into a staging directory, verifies the exact files, and publishes only the official snapshot and six assets. A failed collection or concurrent master update leaves previous assets untouched. The original event snapshot, Forge and Relay are unaffected.
 

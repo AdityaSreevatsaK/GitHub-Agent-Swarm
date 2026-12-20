@@ -55,3 +55,16 @@ test('collector uses exact GraphQL fields and rejects broad token scopes',async(
  assert.equal(result.visibility,'public_only');
  await assert.rejects(fetchOfficialCalendar({login,asOf,token:'mock',fetchImpl:async()=>({ok:true,status:200,headers:new Headers({'x-oauth-scopes':'repo, read:user'}),json:async()=>responses()[0]})}),/broad personal token/);
 });
+
+test('profile-visible anonymous counts require explicit opt-in and never expose repository data',()=>{
+ const r=responses(),scope=r[0].data.user.contributionsCollection;
+ scope.restrictedContributionsCount=2;scope.hasAnyRestrictedContributions=true;
+ assert.throws(()=>normalise(r),/explicit opt-in/);
+ const snapshot=normaliseContributionResponses(r,{login,asOf,fetchedAt,allowProfileAggregates:true});
+ assert.equal(snapshot.visibility,'public_profile_aggregate');
+ assert(!('restrictedContributionsCount' in snapshot));
+ assert(!('repositories' in snapshot));
+ assert.match(renderBloomSvg(officialBloomScene(snapshot)),/anonymous private activity/);
+ scope.hasAnyRestrictedContributions=false;
+ assert.throws(()=>normaliseContributionResponses(r,{login,asOf,fetchedAt,allowProfileAggregates:true}),/Unverified/);
+});

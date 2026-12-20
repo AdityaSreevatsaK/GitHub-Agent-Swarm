@@ -74,9 +74,9 @@ export function officialBloomScene(input){
  const targets=active.length<=12?active:Array.from({length:12},(_,i)=>active[Math.round(i*(active.length-1)/11)]);
  const drones=targets.map((d,index)=>({date:d.date,week:d.week,weekday:d.weekday,level:d.level,index:index%4,at:Number((startOf(d)+.22).toFixed(4)),x:cx(d),y:cy(d)}));
  return {metric:'official',source:snapshot.source,login:snapshot.user.login,generated_at:snapshot.fetched_at,
-  start:snapshot.window.from,end:snapshot.window.to,days,active_days:active.length,
+  start:snapshot.window.from,end:snapshot.window.to,days,active_days:active.length,visibility:snapshot.visibility,
   metric_total:snapshot.displayed_contributions,drones,
-  notice:'Official GitHub contribution-calendar daily aggregates, public-only collection.'};
+  notice:'Official GitHub contribution-calendar daily aggregates; '+snapshot.visibility+'.'};
 }
 export function bloomState(scene,time){
  const t=(time%BLOOM_PERIOD+BLOOM_PERIOD)%BLOOM_PERIOD;
@@ -110,7 +110,7 @@ export function renderBloomSvg(scene,{theme='dark',animated=true,time=11.3}={}){
  const label=(x,y,s,size=11,color=c.text,attr='')=>`<text x="${x}" y="${y}" fill="${color}" font-family="Verdana,Arial,sans-serif" font-weight="600" font-size="${size}" ${attr}>${xml(s)}</text>`;
  lines.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 350" width="1120" height="350" role="img" aria-labelledby="bloom-title bloom-desc">`);
  lines.push(`<title id="bloom-title">Signal Bloom for ${xml(scene.login)}</title>`,
- `<desc id="bloom-desc">${scene.metric==='official'?'Official GitHub public contribution calendar daily totals':scene.metric==='commits'?'Observed authored public default-branch commit events':'Observed public GitHub events'} bloom as geometric flowers whose sizes vary with activity. ${scene.active_days} observed dates. ${scene.metric==='official'?'Public-only collection; no private repository details or invented events.':"This is an artistic metaphor, not GitHub's complete contribution graph."}</desc>`);
+ `<desc id="bloom-desc">${scene.metric==='official'?'Official GitHub contribution calendar daily totals':scene.metric==='commits'?'Observed authored public default-branch commit events':'Observed public GitHub events'} bloom as geometric flowers whose sizes vary with activity. ${scene.active_days} observed dates. ${scene.metric==='official'?(scene.visibility==='public_profile_aggregate'?'Profile-visible aggregate counts may include anonymous private activity. No private repository details or invented events.':'Public-only collection; no private repository details or invented events.'):"This is an artistic metaphor, not GitHub's complete contribution graph."}</desc>`);
  lines.push(`<defs><linearGradient id="bloom-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c.bg}"/><stop offset="1" stop-color="${c.panel}"/></linearGradient></defs>`);
  lines.push(`<rect width="1120" height="350" rx="20" fill="url(#bloom-sky)"/>`,
  `<rect x="18" y="17" width="1084" height="316" rx="17" fill="none" stroke="${c.stroke}"/>`,

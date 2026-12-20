@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {fetchOfficialCalendar,validateOfficialSnapshot} from './official-calendar.mjs';
+import {fetchOfficialCalendar,validateOfficialSnapshot,RestrictedCalendarError} from './official-calendar.mjs';
 import {officialBloomScene,renderBloomGif,renderBloomSvg} from './signal-bloom.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const login='AdityaSreevatsaK';
@@ -18,7 +18,14 @@ if(collect&&verify)throw Error('Collect and verify are mutually exclusive');
 if(ifPresent&&(!verify||collect))throw Error('--if-present requires --verify');
 const path=join(out,'calendar.json');
 if(ifPresent&&!existsSync(path)){console.log('No published official calendar yet');process.exit(0);}
-const snapshot=validateOfficialSnapshot(collect?await fetchOfficialCalendar({login,token:process.env.GITHUB_TOKEN}):JSON.parse(readFileSync(path,'utf8')));
+let input;
+try {
+ input=collect?await fetchOfficialCalendar({login,token:process.env.GITHUB_TOKEN,allowProfileAggregates:process.env.ALLOW_PUBLIC_PROFILE_AGGREGATES==='true'}):JSON.parse(readFileSync(path,'utf8'));
+} catch(error) {
+ if(error instanceof RestrictedCalendarError){console.error(error.message);process.exit(3);}
+ throw error;
+}
+const snapshot=validateOfficialSnapshot(input);
 if(snapshot.user.login.toLowerCase()!==login.toLowerCase())throw Error('Unexpected owner calendar');
 const scene=officialBloomScene(snapshot);
 const outputs=new Map([['calendar.json',Buffer.from(JSON.stringify(snapshot,null,2)+'\n')]]);
@@ -34,4 +41,4 @@ for(const [name,bytes] of outputs){
  if(verify){if(!readFileSync(file).equals(bytes))throw Error('Outdated official export: '+name);}
  else writeFileSync(file,bytes);
 }
-console.log((verify?'Verified':'Rendered')+' official calendar: '+scene.days.length+' dates; '+scene.metric_total+' public contributions.');
+console.log((verify?'Verified':'Rendered')+' official calendar: '+scene.days.length+' dates; '+scene.metric_total+' contributions; visibility: '+snapshot.visibility+'.');

@@ -54,20 +54,30 @@ function validateLogin(login) {
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 /** Validate complete authorised GraphQL results; do not fill absent dates with zero. */
-export function normaliseContributionResponses(responses, {login, asOf, fetchedAt}) {
+export class RestrictedCalendarError extends Error {
+  constructor(){super('GitHub reports profile-visible restricted contribution counts; explicit opt-in required');this.name='RestrictedCalendarError';}
+}
+export function normaliseContributionResponses(responses, {login, asOf, fetchedAt, allowProfileAggregates=false}) {
   validateLogin(login);
   dateMillis(asOf);
   if (!Array.isArray(responses) || responses.length !== 2) throw Error('Expected two official calendar windows');
   const windows = queryWindows(asOf);
   const collected = new Map();
+  let profileAggregates=false;
   for (let index = 0; index < responses.length; index++) {
     const response = responses[index];
     if (!isObject(response) || (Array.isArray(response.errors) && response.errors.length)) throw Error('GitHub GraphQL reported an error');
     const user = response.data?.user;
     if (!isObject(user) || typeof user.login !== 'string' || user.login.toLowerCase() !== login.toLowerCase()) throw Error('GitHub returned a different or missing user');
     const scope = user.contributionsCollection;
-    if (scope?.restrictedContributionsCount !== 0 || scope?.hasAnyRestrictedContributions !== false)
-      throw Error('Restricted or unverified contribution visibility; publication refused');
+    if (!Number.isSafeInteger(scope?.restrictedContributionsCount) || scope.restrictedContributionsCount<0 ||
+        typeof scope?.hasAnyRestrictedContributions !== 'boolean' ||
+        (scope.restrictedContributionsCount>0)!==scope.hasAnyRestrictedContributions)
+      throw Error('Unverified contribution visibility; publication refused');
+    if (scope.restrictedContributionsCount>0) {
+      if (!allowProfileAggregates) throw new RestrictedCalendarError();
+      profileAggregates=true;
+    }
     const collection = scope.contributionCalendar;
     if (!isObject(collection) || !Array.isArray(collection.weeks)) throw Error('Missing official GitHub calendar weeks');
     const {from, to} = windows[index];
@@ -103,7 +113,7 @@ export function normaliseContributionResponses(responses, {login, asOf, fetchedA
     user: {login, url: 'https://github.com/' + login},
     as_of: asOf,
     fetched_at: fetched,
-    visibility: 'public_only',
+    visibility: profileAggregates?'public_profile_aggregate':'public_only',
     window: {from: start, to: asOf},
     calendar_days: days,
     displayed_contributions: days.reduce((sum, day) => sum + day.contribution_count, 0),
@@ -199,7 +209,7 @@ async function fetchWindow({login, from, to, token, fetchImpl, sleep, now, rando
   throw Error('GitHub GraphQL retry budget exhausted');
 }
 
-export async function fetchOfficialCalendar({login, asOf = new Date().toISOString().slice(0, 10), token, fetchImpl = fetch, sleep = defaultSleep, now = Date.now, random = Math.random}) {
+export async function fetchOfficialCalendar({login, asOf = new Date().toISOString().slice(0, 10), token, fetchImpl = fetch, sleep = defaultSleep, now = Date.now, random = Math.random, allowProfileAggregates=false}) {
   validateLogin(login);
   const currentUTC = new Date().toISOString().slice(0, 10);
   dateMillis(asOf);
@@ -209,13 +219,13 @@ export async function fetchOfficialCalendar({login, asOf = new Date().toISOStrin
   for (const {from, to} of queryWindows(asOf)) {
     responses.push(await fetchWindow({login, from, to, token, fetchImpl, sleep, now, random}));
   }
-  return normaliseContributionResponses(responses, {login, asOf, fetchedAt: new Date().toISOString()});
+  return normaliseContributionResponses(responses, {login, asOf, fetchedAt: new Date().toISOString(), allowProfileAggregates});
 }
 
 /** Validate a persisted daily aggregate before rendering; no event records are fabricated. */
 export function validateOfficialSnapshot(snapshot) {
   if (!snapshot || snapshot.schema_version !== '2-official-calendar' ||
-      snapshot.source !== 'github_contribution_calendar' || snapshot.visibility !== 'public_only')
+      snapshot.source !== 'github_contribution_calendar' || !['public_only','public_profile_aggregate'].includes(snapshot.visibility))
     throw Error('Expected a public-only official contribution calendar');
   const login = validateLogin(snapshot.user?.login);
   if (snapshot.user.url !== 'https://github.com/' + login) throw Error('Invalid calendar user URL');

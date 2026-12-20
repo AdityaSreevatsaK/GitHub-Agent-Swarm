@@ -18,7 +18,7 @@ Signal Bloom uses seven fixed daily event bands: **1–2, 3–6, 7–14, 15–24
 
 A separate Signal Bloom mode renders GitHub GraphQL daily contribution counts with the same seven intensity bands. It does not manufacture event IDs, commits or repository activity. The existing event and commits-only snapshots remain historical comparisons.
 
-Once published, the official calendar is available via the local preview's **Official GitHub contributions** option and the [generated output directory](concepts/agent-swarm/exports/official). The daily refresh workflow uses the repository-scoped Actions token and refuses restricted or incomplete results. Existing assets remain intact on failure. The first successful live publication must be verified independently.
+Once published, the official calendar is available via the local preview's **Official GitHub contributions** option and the [generated output directory](concepts/agent-swarm/exports/official). The daily refresh workflow uses the repository-scoped Actions token and refuses restricted or incomplete results by default. If GitHub exposes anonymous private activity counts on the public profile, the owner must explicitly set repository Actions variable `ALLOW_PUBLIC_PROFILE_AGGREGATES=true` to authorise those profile-visible aggregate totals; no private repository metadata is requested. Existing assets remain intact on failure. The first successful live publication must be verified independently.
 
 ## Alternative modes
 
