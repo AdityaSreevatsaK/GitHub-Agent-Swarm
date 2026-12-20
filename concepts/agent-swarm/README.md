@@ -62,3 +62,5 @@ Example embed (use only after owner approval for a profile change):
 ```
 
 For source details see [data contract](../../docs/DATA_CONTRACT.md); for original requirements and design rationale see [decision history](../../docs/MIGRATION.md).
+
+Maintainers: follow the [standing coordination synchronisation requirement](../../AGENTS.md#standing-coordination-synchronisation) after material project changes. Keep private coordination records out of public source.
