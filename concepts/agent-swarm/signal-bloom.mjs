@@ -90,81 +90,162 @@ function positionFor(drone,t){
  const y=GRID.y+GRID.dy*(1+drone*1.5)+Math.sin(t*2+drone*2)*3;
  return {x,y};
 }
-function svgBloom(d,metric,theme,opacity=1){
- const c=THEMES[theme],centreX=cx(d),centreY=cy(d),style=styleFor(metric,d.level),colour=c[style.tone];
- const {radius,petals}=style;
+// The animated SVG has its own type sizes, geometry and choreography, because it
+// is the README image. Stills and GIFs keep theirs.
+const STILL_LAYOUT={subtitle:10,login:13,loginY:41,total:10,totalY:57,month:9,monthY:117,weekday:10,panelHeight:171,legendY:273,legendHeight:45,legendText:10,legendBase:290,legendX:220,legendStep:96,legendDot:3,legendDotMax:6,chip:10};
+const MOTION_LAYOUT={subtitle:13,login:16,loginY:40,total:13,totalY:59,month:13,monthY:106,weekday:13,panelHeight:165,legendY:290,legendHeight:32,legendText:13,legendBase:311,legendX:262,legendStep:86,legendDot:4,legendDotMax:8,chip:12};
+const PROGRESS={x:72,y:260,width:978,height:24};
+// One pass outwards with the blooms, then a tending pass back over the full garden.
+const SWEEP={left:96,right:1030,back:10.5,home:13.6};
+const PULSE=.25;
+const DRONES=[{tone:'low',lag:0},{tone:'mid',lag:44},{tone:'high',lag:8},{tone:'peak',lag:52}];
+const LEAD_HOME=144;
+const phase=t=>(t/BLOOM_PERIOD).toFixed(5);
+function frontAt(t){
+ if(t<SWEEP.back)return limit(GRID.x+GRID.size/2+(t-.75)/8.75*52*GRID.dx,SWEEP.left,SWEEP.right);
+ return SWEEP.right-(SWEEP.right-SWEEP.left)*limit((t-SWEEP.back)/(SWEEP.home-SWEEP.back),0,1);
+}
+const returnsAt=x=>SWEEP.back+(SWEEP.home-SWEEP.back)*(SWEEP.right-x)/(SWEEP.right-SWEEP.left);
+// Staggered lanes keep the four drones apart; the bob completes whole cycles per loop.
+function droneAt(agent,t){
+ const {lag}=DRONES[agent];
+ return {x:limit(frontAt(t)-lag,LEAD_HOME-lag,SWEEP.right-lag),
+  y:GRID.y+GRID.dy*(1+agent*1.5)+Math.sin(t*2*Math.PI*6/BLOOM_PERIOD+agent*2)*6};
+}
+const TRACK_STEPS=Array.from({length:57},(_,i)=>i*BLOOM_PERIOD/56);
+// SMIL attributes for one 14-second loop; frames are [seconds, value] pairs.
+const timeline=(frames,extra='')=>`values="${frames.map(f=>f[1]).join(';')}" keyTimes="${frames.map(f=>phase(f[0])).join(';')}" ${extra}dur="${BLOOM_PERIOD}s" repeatCount="indefinite"`;
+const fadeOut=`<animate attributeName="opacity" ${timeline([[0,1],[SWEEP.home,1],[BLOOM_PERIOD,0]])}/>`;
+function svgDrones(c){
+ const drones=DRONES.map(({tone},agent)=>{
+  const hue=c[tone],track=TRACK_STEPS.map(t=>{const p=droneAt(agent,t);return [t,p.x.toFixed(1)+' '+p.y.toFixed(1)]});
+  // Track values are absolute: they replace the base transform, never add to it.
+  return `<g class="drone" transform="translate(${track[0][1]})"><animateTransform attributeName="transform" type="translate" ${timeline(track)}/>`+
+   `<g><animateTransform attributeName="transform" type="scale" calcMode="discrete" ${timeline([[0,'1 1'],[SWEEP.back,'-1 1'],[SWEEP.home,'1 1'],[BLOOM_PERIOD,'1 1']])}/><path d="M -8 -9 L -78 0 L -8 9 Z" fill="url(#trail-${tone})"/></g>`+
+   `<circle r="21" fill="${hue}" opacity=".18"/><path d="M 0 -15 L 15 0 L 0 15 L -15 0 Z" fill="${c.panel}" stroke="${hue}" stroke-width="3.4" stroke-linejoin="round"/><circle r="5" fill="${hue}"/></g>`;
+ });
+ return `<g clip-path="url(#garden)">${drones.join('')}</g>`;
+}
+function motionDefs(metric,c,theme){
+ const trails=DRONES.map(({tone})=>`<linearGradient id="trail-${tone}" x1="1" y1="0" x2="0" y2="0"><stop stop-color="${c[tone]}" stop-opacity=".85"/><stop offset="1" stop-color="${c[tone]}" stop-opacity="0"/></linearGradient>`);
+ const tiers=BANDS[metric].map(([,,name],i)=>`<g id="bloom-tier-${i+1}">${bloomShape(STYLE[name],i+1,c)}</g>`);
+ const glow=theme==='dark'?.42:.34;
+ return trails.join('')+tiers.join('')+
+  `<linearGradient id="sweep-glow"><stop stop-color="${c.mid}" stop-opacity="0"/><stop offset=".5" stop-color="${c.mid}" stop-opacity="${glow}"/><stop offset="1" stop-color="${c.mid}" stop-opacity="0"/></linearGradient>`+
+  `<clipPath id="garden"><rect x="73" y="90" width="976" height="${MOTION_LAYOUT.panelHeight-2}" rx="11"/></clipPath>`;
+}
+// A soft light column marks the front of the sweep behind the flowers.
+function svgSweep(){
+ const track=TRACK_STEPS.map(t=>[t,frontAt(t).toFixed(1)+' 0']);
+ return `<g clip-path="url(#garden)"><rect x="-70" y="90" width="140" height="${MOTION_LAYOUT.panelHeight-2}" fill="url(#sweep-glow)" transform="translate(${track[0][1]})"><animateTransform attributeName="transform" type="translate" ${timeline(track)}/></rect></g>`;
+}
+function svgProgress(scene,c,label){
+ const {x,y,width,height}=PROGRESS,start=.75,end=10.25,full=width-4;
+ const out=[`<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="8" fill="${c.panel}" stroke="${c.stroke}"/>`,
+  `<g>${fadeOut}<rect x="${x+2}" y="${y+2}" width="${full}" height="${height-4}" rx="6" fill="${c.low}" opacity=".34"><animate attributeName="width" ${timeline([[0,0],[start,0],[end,full],[BLOOM_PERIOD,full]])}/></rect></g>`];
+ // The counter reads the same state as the GIF, at most 2.5 changes a second.
+ const texts=[];
+ for(let t=0;t<BLOOM_PERIOD;t=Number((t+.4).toFixed(1))){
+  const state=bloomState(scene,t);
+  const text=state.finished?`GARDEN IN FULL BLOOM  /  ${state.total_days} OBSERVED DAYS`:`BLOOMING ${state.activated_days} / ${state.total_days} OBSERVED DAYS`;
+  if(texts.at(-1)?.text!==text)texts.push({text,at:t});
+ }
+ for(const [i,{text,at}] of texts.entries()){
+  const until=texts[i+1]?.at,frames=[...(at>0?[[0,0]]:[]),[at,1],...(until?[[until,0]]:[])];
+  out.push(`<g class="bloom-count" opacity="${until?0:1}">${label(x+17,y+17,text,13,c.text)}<animate attributeName="opacity" calcMode="discrete" ${timeline(frames)}/></g>`);
+ }
+ out.push(label(x+width-14,y+17,'53-WEEK SOURCE WINDOW',13,c.text,'text-anchor="end"'));
+ return out.join('');
+}
+function bloomShape(style,level,c){
+ const {radius,petals}=style,colour=c[style.tone];
  const out=[`<circle r="${radius*.79}" fill="${colour}" opacity=".12"/>`];
  for(let i=0;i<petals;i++){
   const angle=i*Math.PI*2/petals-Math.PI/2;
   const px=(Math.cos(angle)*radius*.75).toFixed(2),py=(Math.sin(angle)*radius*.75).toFixed(2);
-  out.push(`<ellipse cx="${px}" cy="${py}" rx="${(radius*.23).toFixed(2)}" ry="${(radius*.35).toFixed(2)}" transform="rotate(${(angle*180/Math.PI+90).toFixed(1)} ${px} ${py})" fill="${colour}" opacity="${opacity}"/>`);
+  out.push(`<ellipse cx="${px}" cy="${py}" rx="${(radius*.23).toFixed(2)}" ry="${(radius*.35).toFixed(2)}" transform="rotate(${(angle*180/Math.PI+90).toFixed(1)} ${px} ${py})" fill="${colour}" opacity="1"/>`);
  }
  out.push(`<circle r="${(radius*.33).toFixed(2)}" fill="${c.text}"/>`,`<circle r="${(radius*.16).toFixed(2)}" fill="${colour}"/>`);
- if(d.level>=3)out.push(`<circle r="${(radius+1.5).toFixed(2)}" fill="none" stroke="${colour}" stroke-width=".85" opacity=".6"/>`);
+ if(level>=3)out.push(`<circle r="${(radius+1.5).toFixed(2)}" fill="none" stroke="${colour}" stroke-width=".85" opacity=".6"/>`);
  if(style.petals>=8)out.push(`<path d="M 0 -${radius+4} L 0 ${radius+4} M -${radius+4} 0 L ${radius+4} 0" stroke="${colour}" stroke-width="1" opacity=".65"/>`);
- return `<g transform="translate(${centreX.toFixed(2)} ${centreY.toFixed(2)})">${out.join('')}</g>`;
+ return out.join('');
+}
+const placed=(d,body,attr='')=>`<g ${attr}transform="translate(${cx(d).toFixed(2)} ${cy(d).toFixed(2)})">${body}</g>`;
+// Each flower pops open on its own date, settles, then swells once as the drones return.
+// Small tiers settle larger than in the still; big ones slightly smaller, so busy weeks stay legible.
+function svgLivingBloom(d,metric){
+ const open=startOf(d),back=returnsAt(cx(d)),small=styleFor(metric,d.level).radius<8;
+ const rest=small?1.2:.95,pop=small?2.4:1.5;
+ const track=[[0,0],[open,0],[open+.35,pop],[open+.7,rest],[back-PULSE,rest],[back,small?1.9:1.35],[back+PULSE,rest],[BLOOM_PERIOD,rest]];
+ return placed(d,`<use href="#bloom-tier-${d.level}"><animateTransform attributeName="transform" type="scale" ${timeline(track)}/></use>`,`class="day-cell" data-date="${d.date}" `);
 }
 export function renderBloomSvg(scene,{theme='dark',animated=true,time=11.3}={}){
  if(!THEMES[theme])throw Error('Invalid theme');
- const c=THEMES[theme],lines=[];
+ const c=THEMES[theme],lines=[],layout=animated?MOTION_LAYOUT:STILL_LAYOUT;
  const label=(x,y,s,size=11,color=c.text,attr='')=>`<text x="${x}" y="${y}" fill="${color}" font-family="Verdana,Arial,sans-serif" font-weight="600" font-size="${size}" ${attr}>${xml(s)}</text>`;
  lines.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 350" width="1120" height="350" role="img" aria-labelledby="bloom-title bloom-desc">`);
  lines.push(`<title id="bloom-title">Signal Bloom for ${xml(scene.login)}</title>`,
  `<desc id="bloom-desc">${scene.metric==='official'?'Official GitHub contribution calendar daily totals':scene.metric==='commits'?'Observed authored public default-branch commit events':'Observed public GitHub events'} bloom as geometric flowers whose sizes vary with activity. ${scene.active_days} observed dates. ${scene.metric==='official'?(scene.visibility==='public_profile_aggregate'?'Profile-visible aggregate counts may include anonymous private activity. No private repository details or invented events.':'Public-only collection; no private repository details or invented events.'):"This is an artistic metaphor, not GitHub's complete contribution graph."}</desc>`);
- lines.push(`<defs><linearGradient id="bloom-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c.bg}"/><stop offset="1" stop-color="${c.panel}"/></linearGradient></defs>`);
+ lines.push(`<defs><linearGradient id="bloom-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c.bg}"/><stop offset="1" stop-color="${c.panel}"/></linearGradient>${animated?motionDefs(scene.metric,c,theme):''}</defs>`);
  lines.push(`<rect width="1120" height="350" rx="20" fill="url(#bloom-sky)"/>`,
  `<rect x="18" y="17" width="1084" height="316" rx="17" fill="none" stroke="${c.stroke}"/>`,
  `<circle cx="40" cy="45" r="12" fill="none" stroke="${c.peak}" stroke-width="2"/>`,
  `<circle cx="40" cy="45" r="5" fill="${c.mid}"/>`,
  label(62,48,'SIGNAL BLOOM',24,c.text,'letter-spacing="1.5"'),
- label(62,66,'SWARM DRONES CULTIVATE AN ACTIVITY GARDEN',10,c.muted,'letter-spacing="1.0"'),
- label(1075,41,'@'+scene.login,13,c.text,'text-anchor="end"'),
- label(1075,57,scene.metric==='official'?`${scene.metric_total} GITHUB CONTRIBUTIONS`:scene.metric==='commits'?`${scene.metric_total} OBSERVED COMMIT EVENTS`:`${scene.metric_total} OBSERVED PUBLIC EVENTS`,10,c.muted,'text-anchor="end"'));
- if(scene.source==='demo')lines.push(`<rect x="891" y="66" width="184" height="16" rx="8" fill="#823a61"/>`,label(983,78,'SYNTHETIC DEMO',10,'#fff','text-anchor="middle"'));
- lines.push(`<rect x="72" y="89" width="978" height="171" rx="12" fill="${c.panel}" stroke="${c.stroke}"/>`);
+ label(62,66,'SWARM DRONES CULTIVATE AN ACTIVITY GARDEN',layout.subtitle,c.muted,'letter-spacing="1.0"'),
+ label(1075,layout.loginY,'@'+scene.login,layout.login,c.text,'text-anchor="end"'),
+ label(1075,layout.totalY,scene.metric==='official'?`${scene.metric_total} GITHUB CONTRIBUTIONS`:scene.metric==='commits'?`${scene.metric_total} OBSERVED COMMIT EVENTS`:`${scene.metric_total} OBSERVED PUBLIC EVENTS`,layout.total,c.muted,'text-anchor="end"'));
+ if(scene.source==='demo')lines.push(`<rect x="891" y="66" width="184" height="16" rx="8" fill="#823a61"/>`,label(983,78,'SYNTHETIC DEMO',layout.chip,'#fff','text-anchor="middle"'));
+ lines.push(`<rect x="72" y="89" width="978" height="${layout.panelHeight}" rx="12" fill="${c.panel}" stroke="${c.stroke}"/>`);
+ const monthOf=week=>new Date(stamp(atDate(scene.start,week*7))).getUTCMonth();
  let prevMonth=-1;
  for(let week=0;week<53;week++){
-  const month=new Date(stamp(atDate(scene.start,week*7))).getUTCMonth();
-  if(month!==prevMonth){lines.push(label((GRID.x+week*GRID.dx).toFixed(1),117,MONTHS[month],9,c.muted));prevMonth=month;}
+  const month=monthOf(week);
+  // The larger animated labels would collide when the window opens on a month's last week.
+  if(animated&&week===0&&monthOf(1)!==month)continue;
+  if(month!==prevMonth){lines.push(label((GRID.x+week*GRID.dx).toFixed(1),layout.monthY,MONTHS[month],layout.month,c.muted));prevMonth=month;}
  }
- for(const [day,name] of [[1,'M'],[3,'W'],[5,'F']])lines.push(label(81,(GRID.y+day*GRID.dy+10).toFixed(1),name,10,c.muted));
+ for(const [day,name] of [[1,'M'],[3,'W'],[5,'F']])lines.push(label(81,(GRID.y+day*GRID.dy+10).toFixed(1),name,layout.weekday,c.muted));
  const lookup=new Map(scene.days.map(d=>[d.date,d]));
+ // Animated flowers sit in their own layer above the sweep and fade together at the loop point.
+ const flowers=animated?[]:lines;
  lines.push('<g id="bloom-calendar">');
  for(let week=0;week<53;week++)for(let weekday=0;weekday<7;weekday++){
   const date=atDate(scene.start,week*7+weekday),d=lookup.get(date);
   const x=GRID.x+week*GRID.dx,y=GRID.y+weekday*GRID.dy;
   lines.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${GRID.size}" height="${GRID.size}" rx="3" fill="${c.empty}" opacity="${d?.level?'.7':'.85'}"/>`);
   if(!d||!d.level)continue;
-  const shape=svgBloom(d,scene.metric,theme),appear=(startOf(d)/BLOOM_PERIOD).toFixed(5),done=((startOf(d)+.54)/BLOOM_PERIOD).toFixed(5);
-  if(animated)lines.push(`<g class="day-cell" data-date="${date}" opacity="0">${shape}<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${appear};${done};1" dur="14s" repeatCount="indefinite"/></g>`);
-  else if(activation(d,time)>0)lines.push(`<g class="day-cell" data-date="${date}" opacity="${activation(d,time).toFixed(3)}">${shape}</g>`);
+  const appear=activation(d,time);
+  if(animated)flowers.push(svgLivingBloom(d,scene.metric));
+  else if(appear>0)flowers.push(`<g class="day-cell" data-date="${date}" opacity="${appear.toFixed(3)}">${placed(d,bloomShape(styleFor(scene.metric,d.level),d.level,c))}</g>`);
  }
  lines.push('</g>');
- // Four specialised non-destructive pollinator drones move along the grid.
- for(let agent=0;agent<4;agent++){
-  const hue=[c.low,c.mid,c.high,c.peak][agent];
-  const p=positionFor(agent,time),xx=animated?GRID.x:p.x,yy=animated?GRID.y+GRID.dy*(1+agent*1.5):p.y;
-  let body=`<g><path d="M 0 -8 L 8 0 L 0 8 L -8 0 Z" fill="${c.panel}" stroke="${hue}" stroke-width="2"/><circle r="2.4" fill="${hue}"/><circle cx="-10" cy="0" r="2" fill="${hue}" opacity=".7"/></g>`;
-  if(animated){
-   body=`<g transform="translate(${xx.toFixed(2)} ${yy.toFixed(2)})">${body}<animateTransform attributeName="transform" type="translate" values="0 0;0 0;${(GRID.dx*53).toFixed(2)} 0;${(GRID.dx*53).toFixed(2)} 0" keyTimes="0;.04;.71;1" dur="14s" repeatCount="indefinite"/></g>`;
-  }else if(time<10.7)body=`<g transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})">${body}</g>`;
-  else continue;
-  lines.push(body);
- }
- // Small short beams mark actual recorded dates, and are never shown on empty cells.
+ if(animated)lines.push(svgSweep(),`<g id="bloom-flowers">${fadeOut}${flowers.join('')}</g>`);
+ // Beams mark actual recorded dates, and are never shown on empty cells.
+ const beams=[];
  for(const d of scene.drones){
-  const colour=c[styleFor(scene.metric,d.level).tone],y=cy(d),x=cx(d),lo=(d.at-.15)/BLOOM_PERIOD,hi=(d.at+.14)/BLOOM_PERIOD;
-  if(animated)lines.push(`<g opacity="0"><path d="M ${x.toFixed(2)} ${(y-22).toFixed(2)} L ${x.toFixed(2)} ${(y-4).toFixed(2)}" stroke="${colour}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="13" fill="none" stroke="${colour}" stroke-width="1.4"/><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;${Math.max(0,lo).toFixed(5)};${(d.at/BLOOM_PERIOD).toFixed(5)};${Math.min(.99,hi).toFixed(5)};1" dur="14s" repeatCount="indefinite"/></g>`);
-  else if(Math.abs(time-d.at)<.19)lines.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="13" fill="none" stroke="${colour}" stroke-width="1.5"/>`);
+  const colour=c[styleFor(scene.metric,d.level).tone],y=cy(d),x=cx(d);
+  if(animated)beams.push(`<g opacity="0" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><path d="M 0 -24 L 0 -6" stroke="${colour}" stroke-width="3.4" stroke-linecap="round"/><circle r="10" fill="none" stroke="${colour}" stroke-width="2.6"><animate attributeName="r" ${timeline([[0,8],[d.at-.2,8],[d.at+.5,26],[BLOOM_PERIOD,26]])}/></circle><animate attributeName="opacity" ${timeline([[0,0],[d.at-.2,0],[d.at,1],[d.at+.5,0],[BLOOM_PERIOD,0]])}/></g>`);
+  else if(Math.abs(time-d.at)<.19)beams.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="13" fill="none" stroke="${colour}" stroke-width="1.5"/>`);
  }
- lines.push(`<rect x="72" y="273" width="978" height="45" rx="10" fill="${c.panel}" stroke="${c.stroke}"/>`);
- lines.push(label(89,290,'BLOOM INTENSITY',10,c.muted));
+ // Four specialised non-destructive pollinator drones move along the grid.
+ if(animated)lines.push(...beams,svgDrones(c));
+ else{
+  if(time<10.7)for(let agent=0;agent<4;agent++){
+   const hue=[c.low,c.mid,c.high,c.peak][agent],p=positionFor(agent,time);
+   lines.push(`<g transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})"><g><path d="M 0 -8 L 8 0 L 0 8 L -8 0 Z" fill="${c.panel}" stroke="${hue}" stroke-width="2"/><circle r="2.4" fill="${hue}"/><circle cx="-10" cy="0" r="2" fill="${hue}" opacity=".7"/></g></g>`);
+  }
+  lines.push(...beams);
+ }
+ if(animated)lines.push(svgProgress(scene,c,label));
+ lines.push(`<rect x="72" y="${layout.legendY}" width="978" height="${layout.legendHeight}" rx="10" fill="${c.panel}" stroke="${c.stroke}"/>`);
+ lines.push(label(89,layout.legendBase,'BLOOM INTENSITY',layout.legendText,c.muted));
  for(const [index,band] of BANDS[scene.metric].entries()){
-  const x=scene.metric==='commits'?260+index*118:220+index*96;
-  lines.push(`<circle cx="${x}" cy="286" r="${Math.min(6,index+3)}" fill="${c[STYLE[band[2]].tone]}"/>`,label(x+12,291,band[1].replace('-','–'),10,c.text));
+  const x=scene.metric==='commits'?layout.legendX+40+index*118:layout.legendX+index*layout.legendStep,dot=Math.min(layout.legendDotMax,index+layout.legendDot);
+  lines.push(`<circle cx="${x}" cy="${layout.legendBase-(animated?5:4)}" r="${dot}" fill="${c[STYLE[band[2]].tone]}"/>`,label(x+12,layout.legendBase+(animated?0:1),band[1].replace('-','–'),layout.legendText,c.text));
  }
- lines.push(label(1030,291,scene.metric==='official'?'CONTRIBUTIONS':'OBSERVED '+(scene.metric==='commits'?'COMMITS':'EVENTS'),10,c.muted,'text-anchor="end"'),
- label(89,306,`${scene.active_days} ACTIVE OBSERVED DAYS  /  53-WEEK SOURCE WINDOW`,10,c.muted));
+ lines.push(label(animated?1036:1030,layout.legendBase+(animated?0:1),scene.metric==='official'?'CONTRIBUTIONS':'OBSERVED '+(scene.metric==='commits'?'COMMITS':'EVENTS'),layout.legendText,c.muted,'text-anchor="end"'));
+ if(!animated)lines.push(label(89,306,`${scene.active_days} ACTIVE OBSERVED DAYS  /  53-WEEK SOURCE WINDOW`,10,c.muted));
  return lines.join('')+'</svg>';
 }
 

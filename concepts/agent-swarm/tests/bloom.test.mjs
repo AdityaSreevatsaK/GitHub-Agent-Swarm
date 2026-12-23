@@ -134,3 +134,25 @@ test('expanded event legend, distinct high-band colours and clean footer in both
   assert(!commits.includes('>100+</text>'));
  }
 });
+
+// A replacing animateTransform once discarded each drone's base position, so all four
+// stacked in the top-left corner. Resolve positions as a browser does.
+test('animated drones keep four separate lanes inside the garden, on valid timelines',()=>{
+ const svg=renderBloomSvg(prepare(sample));
+ const drones=[...svg.matchAll(/<g class="drone" transform="translate\(([^)]+)\)">(<animateTransform[^>]+>)/g)].map(([,base,tag])=>{
+  const pair=text=>text.split(' ').map(Number),[bx,by]=pair(base),added=tag.includes('additive="sum"');
+  return tag.match(/ values="([^"]+)"/)[1].split(';').map(pair).map(([x,y])=>added?[x+bx,y+by]:[x,y]);
+ });
+ assert.equal(drones.length,4);
+ for(let step=0;step<drones[0].length;step++){
+  const at=drones.map(track=>track[step]);
+  for(const [x,y] of at)assert(x>=72&&x<=1050&&y>=120&&y<=250,'drone outside the garden at step '+step);
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)assert(Math.hypot(at[i][0]-at[j][0],at[i][1]-at[j][1])>25,'drones overlap at step '+step);
+ }
+ // Browsers silently ignore an animation whose keyTimes are out of order or miscounted.
+ for(const [,values,keyTimes] of svg.matchAll(/ values="([^"]+)" keyTimes="([^"]+)"/g)){
+  const times=keyTimes.split(';').map(Number);
+  assert.equal(times.length,values.split(';').length);
+  assert(times[0]===0&&times.at(-1)<=1&&times.every((t,i)=>i===0||t>=times[i-1]),keyTimes);
+ }
+});

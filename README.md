@@ -6,9 +6,15 @@ Signal Bloom is the owner-selected flagship. Real contribution dates bloom into 
 
 ## Signal Bloom
 
-![Signal Bloom: official GitHub contribution calendar for AdityaSreevatsaK](concepts/agent-swarm/exports/official/bloom-official-dark.gif)
+<!-- The missing space in the first media query of each picture is deliberate: GitHub is reported to rewrite the spaced form for readers with a fixed theme and drop the motion condition. -->
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="concepts/agent-swarm/exports/official/bloom-official-dark-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="concepts/agent-swarm/exports/official/bloom-official-light-still.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="concepts/agent-swarm/exports/official/bloom-official-dark.svg">
+  <img src="concepts/agent-swarm/exports/official/bloom-official-light.svg" width="100%" alt="Signal Bloom: official GitHub contribution calendar for AdityaSreevatsaK">
+</picture>
 
-[Light animation](concepts/agent-swarm/exports/official/bloom-official-light.gif) · [Static dark](concepts/agent-swarm/exports/official/bloom-official-dark-still.svg) · [Static light](concepts/agent-swarm/exports/official/bloom-official-light-still.svg) · [Dated calendar data](concepts/agent-swarm/exports/official/calendar.json)
+[Dark GIF](concepts/agent-swarm/exports/official/bloom-official-dark.gif) · [Light GIF](concepts/agent-swarm/exports/official/bloom-official-light.gif) · [Static dark](concepts/agent-swarm/exports/official/bloom-official-dark-still.svg) · [Static light](concepts/agent-swarm/exports/official/bloom-official-light-still.svg) · [Dated calendar data](concepts/agent-swarm/exports/official/calendar.json)
 
 Seven fixed daily bands: **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 100+**. The official GitHub GraphQL calendar refresh is scheduled daily at 02:27 UTC (07:57 IST). [First successful publication: 20 December 2026](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50601315810). The owner authorised anonymous contribution aggregates already exposed on the public profile; no private repository metadata is requested. See the dated calendar JSON for current scope and totals. A failed refresh retains the previous assets.
 
@@ -16,10 +22,27 @@ Seven fixed daily bands: **1–2, 3–6, 7–14, 15–24, 25–49, 50–99 and 1
 
 [Observed public events](concepts/agent-swarm/exports/account/bloom-events-dark.gif) · [Commits only](concepts/agent-swarm/exports/account/bloom-commits-dark.gif) · [Synthetic demo](concepts/agent-swarm/exports/bloom-events-dark.gif)
 
-| Swarm Forge | Swarm Relay |
-| --- | --- |
-| ![Forge progressively assembles observed dates](concepts/agent-swarm/exports/account/forge-dark.gif) | ![Relay delivers repository-specific signals](concepts/agent-swarm/exports/account/relay-dark.gif) |
-| [Static](concepts/agent-swarm/exports/account/forge-dark-still.svg) | [Static](concepts/agent-swarm/exports/account/relay-dark-still.svg) |
+### Swarm Forge
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="concepts/agent-swarm/exports/account/forge-dark-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="concepts/agent-swarm/exports/account/forge-light-still.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="concepts/agent-swarm/exports/account/forge-dark.svg">
+  <img src="concepts/agent-swarm/exports/account/forge-light.svg" width="100%" alt="Forge progressively assembles observed dates">
+</picture>
+
+[Dark GIF](concepts/agent-swarm/exports/account/forge-dark.gif) · [Light GIF](concepts/agent-swarm/exports/account/forge-light.gif) · [Static dark](concepts/agent-swarm/exports/account/forge-dark-still.svg) · [Static light](concepts/agent-swarm/exports/account/forge-light-still.svg)
+
+### Swarm Relay
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="concepts/agent-swarm/exports/account/relay-dark-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="concepts/agent-swarm/exports/account/relay-light-still.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="concepts/agent-swarm/exports/account/relay-dark.svg">
+  <img src="concepts/agent-swarm/exports/account/relay-light.svg" width="100%" alt="Relay delivers repository-specific signals">
+</picture>
+
+[Dark GIF](concepts/agent-swarm/exports/account/relay-dark.gif) · [Light GIF](concepts/agent-swarm/exports/account/relay-light.gif) · [Static dark](concepts/agent-swarm/exports/account/relay-dark-still.svg) · [Static light](concepts/agent-swarm/exports/account/relay-light-still.svg)
 
 These alternatives use the fixed, incomplete 18 November 2026 public event snapshot, not official contribution totals. The separately labelled synthetic examples and earlier geometric/miniature-robot designs are retained in the [design gallery](concepts/agent-swarm/README.md).
 
@@ -34,7 +57,7 @@ node concepts/agent-swarm/build-official.mjs
 node concepts/agent-swarm/serve.mjs
 ```
 
-Open http://127.0.0.1:8000/ for Signal Bloom (select **Official GitHub contributions**), /compare.html for Forge and Relay, or /preview.html for the interactive legacy inspector. The server binds to loopback only. Official rendering reads the committed calendar; a fresh collection is not needed. Use static alternatives for reduced motion.
+Open http://127.0.0.1:8000/ for Signal Bloom (select **Official GitHub contributions**), /compare.html for Forge and Relay, or /preview.html for the interactive legacy inspector. The server binds to loopback only. Official rendering reads the committed calendar; a fresh collection is not needed. The charts above follow your colour theme and switch to stills when your system asks for reduced motion.
 
 ## Documentation
 

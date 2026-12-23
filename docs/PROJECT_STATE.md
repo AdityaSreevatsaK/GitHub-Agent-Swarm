@@ -15,7 +15,7 @@ Canonical public repository: [GitHub-Agent-Swarm](https://github.com/AdityaSreev
 | Official GraphQL daily totals | Implemented/verified. PR #3 merged; [four-platform CI](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50600764693) passed. |
 | First official collection and publication | Implemented/verified. [Manual run 50601315810](https://github.com/AdityaSreevatsaK/GitHub-Agent-Swarm/actions/runs/50601315810): both jobs succeeded, seven files published at baseline SHA. |
 | Daily automatic refresh | Configured, not yet verified by a scheduled run at this baseline. Cron 02:27 UTC, manual dispatch supported. |
-| README official showcase | Implemented/verified in master source: PR #4 merged and README points to official GIF. Actual GitHub-proxied playback remains unverified. |
+| README official showcase | Implemented/verified in master source: PR #4 merged with the official GIF. The README now selects the animated SVG or a still by theme and motion preference; GitHub-proxied playback of the SVGs remains unverified. |
 | Local preview | Implemented; official metric selectable after local metadata loads. Existing default is historical events, not official. No live API calls in browser. |
 | Historical v1 collector and exports | Implemented; snapshot fixed on 18 November 2026. Manual REST refresh exists, not scheduled. Account tests and docs are historical-snapshot-specific. |
 | Forge, Relay | Supported alternatives; original geometric/robots are historical but still tested. |
