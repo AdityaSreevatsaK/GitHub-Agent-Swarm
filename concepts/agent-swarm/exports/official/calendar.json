@@ -5,49 +5,14 @@
     "login": "AdityaSreevatsaK",
     "url": "https://github.com/AdityaSreevatsaK"
   },
-  "as_of": "2026-12-26",
-  "fetched_at": "2026-12-26T08:50:28.825Z",
+  "as_of": "2026-12-27",
+  "fetched_at": "2026-12-27T09:02:04.511Z",
   "visibility": "public_profile_aggregate",
   "window": {
-    "from": "2025-12-21",
-    "to": "2026-12-26"
+    "from": "2025-12-28",
+    "to": "2026-12-27"
   },
   "calendar_days": [
-    {
-      "date": "2025-12-21",
-      "contribution_count": 0,
-      "contribution_level": "NONE"
-    },
-    {
-      "date": "2025-12-22",
-      "contribution_count": 0,
-      "contribution_level": "NONE"
-    },
-    {
-      "date": "2025-12-23",
-      "contribution_count": 1,
-      "contribution_level": "SECOND_QUARTILE"
-    },
-    {
-      "date": "2025-12-24",
-      "contribution_count": 0,
-      "contribution_level": "NONE"
-    },
-    {
-      "date": "2025-12-25",
-      "contribution_count": 0,
-      "contribution_level": "NONE"
-    },
-    {
-      "date": "2025-12-26",
-      "contribution_count": 2,
-      "contribution_level": "FOURTH_QUARTILE"
-    },
-    {
-      "date": "2025-12-27",
-      "contribution_count": 0,
-      "contribution_level": "NONE"
-    },
     {
       "date": "2025-12-28",
       "contribution_count": 0,
@@ -56,7 +21,7 @@
     {
       "date": "2025-12-29",
       "contribution_count": 1,
-      "contribution_level": "SECOND_QUARTILE"
+      "contribution_level": "FOURTH_QUARTILE"
     },
     {
       "date": "2025-12-30",
@@ -1860,14 +1825,19 @@
     },
     {
       "date": "2026-12-25",
-      "contribution_count": 209,
-      "contribution_level": "FIRST_QUARTILE"
+      "contribution_count": 235,
+      "contribution_level": "SECOND_QUARTILE"
     },
     {
       "date": "2026-12-26",
-      "contribution_count": 8,
+      "contribution_count": 71,
+      "contribution_level": "FIRST_QUARTILE"
+    },
+    {
+      "date": "2026-12-27",
+      "contribution_count": 25,
       "contribution_level": "FIRST_QUARTILE"
     }
   ],
-  "displayed_contributions": 10926
+  "displayed_contributions": 11037
 }
